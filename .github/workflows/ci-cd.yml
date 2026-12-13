@@ -1,4 +1,5 @@
 
+
 name: Student Management CI
 
 on:
@@ -8,13 +9,13 @@ on:
     types: [opened, synchronize, reopened]
     branches: ["main"]
 
-permissions:
-  contents: read
-  id-token: write
-
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Checkout source code
@@ -36,10 +37,15 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
+      - name: Authenticate with SonarCloud
+        uses: SonarSource/sonarqube-auth-action@v1.2
+        id: auth
+
       - name: Build, test and analyze with SonarCloud
         run: >
           mvn -B clean verify
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-          -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
-          -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+          -Dsonar.organization=${{ steps.auth.outputs.organization }}
+          -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
           -Dsonar.qualitygate.wait=true
+
