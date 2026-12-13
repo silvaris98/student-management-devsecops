@@ -1,5 +1,4 @@
 
-
 name: Student Management CI
 
 on:
@@ -47,5 +46,5 @@ jobs:
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dsonar.organization=${{ steps.auth.outputs.organization }}
           -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
+          -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
           -Dsonar.qualitygate.wait=true
-
